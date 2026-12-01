@@ -1,0 +1,74 @@
+\section{Discussão}\label{sec:discussion}
+
+\subsection{Interpretação dos resultados}
+
+Os resultados confirmam o comportamento esperado para GEMM FP32: a operação é
+dominada por aritmética, e a GPU executa um volume de trabalho muito maior por
+unidade de tempo que oito threads de CPU. O ganho de $7{,}06\times$ sobre a CPU do
+mesmo nó é coerente com a diferença de recursos dedicados entre uma pequena placa de
+inferência e uma CPU genérica executando uma biblioteca otimizada.
+
+O escalonamento entre uma e duas GPUs foi de $1{,}99\times$, ou seja,
+aproximadamente 99,5 \% de eficiência. Isso não surpreende: o modo multi-GPU divide
+linhas de $A$ e $C$ de forma independente, sem comunicação entre os dispositivos
+durante o cálculo. O único custo adicional é a replicação da matriz $B$ em ambas as
+GPUs, o que aumenta o consumo de memória, mas não introduz sincronização por passo.
+
+\subsection{O peso das transferências}
+
+O resultado mais informativo para o dimensionamento de aplicações reais não é o
+speedup do kernel, mas a diferença entre kernel e tempo total. Com $N = 2048$, o
+speedup \emph{end-to-end} de uma GPU cai para $4{,}24\times$, e as transferências
+respondem por cerca de 40 \% do tempo. Em $N = 1024$, o speedup
+\emph{end-to-end} observado foi de $2{,}83\times$, ainda menor.
+
+Como o custo de transferência cresce com $N^{2}$ e o custo de cálculo cresce com
+$N^{3}$, espera-se que o speedup efetivo aumente com o tamanho da matriz. A
+confirmação dessa tendência depende da execução da matriz de tamanhos prevista, que
+não foi realizada nesta etapa.
+
+\subsection{Contribuição do ambiente}
+
+O aspecto que este trabalho considera mais relevante é que os quatro números da
+Tabela~\ref{tab:n2048} foram produzidos por um \textbf{único binário}, compilado uma
+única vez contra uma view de ambiente concretizada e executado em três tipos de
+recurso. A combinação de \texttt{spack.lock}, view e metadados por trabalho fornece
+rastreabilidade suficiente para responder ``qual software foi executado'' sem
+depender da memória do operador.
+
+O uso de CUDA externo mostrou-se uma decisão prática acertada: evitou compilar um
+toolkit completo, respeitou a instalação mantida pela administração e manteve a
+compatibilidade com o driver do nó GPU. O custo dessa escolha é a dependência de um
+caminho específico, que precisa ser atualizado caso a administração remova ou
+reorganize a instalação.
+
+\subsection{Limitações}
+
+\begin{itemize}
+  \item \textbf{Carga concorrente.} O nó GPU estava compartilhado com trabalhos de
+        terceiros durante as medições. Ainda que a GPU alocada tenha sido usada de
+        forma exclusiva pelo GRES, a CPU, a memória e o barramento eram disputados.
+  \item \textbf{Cobertura de tamanhos.} Apenas $N = 2048$ foi medido com sete
+        repetições. A matriz $4096/6144/8192$ não foi executada.
+  \item \textbf{Cobertura de nós.} \texttt{vasco-da-gama} estava integralmente
+        alocado por outro usuário e não foi medido nesta rodada.
+  \item \textbf{Sem análise de teto teórico.} O presente trabalho não compara os
+        valores medidos com o pico teórico de FP32 da A2. Essa comparação
+        (\emph{roofline}) exige confirmar as especificações do fabricante e não foi
+        realizada.
+  \item \textbf{Sem controle de frequência.} Não houve fixação de \emph{clocks} nem
+        isolamento de \emph{affinity} além de \texttt{-{}-cpu-bind=cores}.
+  \item \textbf{Multi-GPU sem tempo total.} O modo multi-GPU não reporta
+        \emph{end-to-end}; a comparação com uma GPU é feita sobre o kernel.
+\end{itemize}
+
+\subsection{Comparação com a literatura}
+
+A literatura clássica de BLAS~\cite{lawson1979blas,dongarra1990level3} estabelece o
+arcabouço de interface que permite trocar implementações sem alterar o código
+chamador, o que é precisamente o que este trabalho explora. Trabalhos de engenharia
+de software científico~\cite{gamblin2015spack} tratam da reprodutibilidade do
+empilhamento de software, e a prática aqui adotada — concretização versionada,
+externos declarados e metadados por execução — segue essa orientação. Uma comparação
+quantitativa com outros clusters ou placas não é possível com os dados coletados,
+pois exigiria hardware equivalente e condições controladas.

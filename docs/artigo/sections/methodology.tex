@@ -1,0 +1,110 @@
+\section{Materiais e métodos}\label{sec:method}
+
+\subsection{Ambiente e cluster}
+
+O cluster é gerenciado por Slurm e opera sobre Rocky Linux 8.9 na arquitetura
+\texttt{x86\_64}. A Tabela~\ref{tab:recursos} resume os recursos verificados com
+\texttt{sinfo} e \texttt{scontrol show node}.
+
+\begin{table}[H]
+\centering
+\caption{Recursos dos nós do cluster.}
+\label{tab:recursos}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Nó & Partição & CPUs & Memória (MB) & GRES \\
+\midrule
+\texttt{bartolomeu-dias}    & \texttt{cpu} & 64 & 257.113 & --- \\
+\texttt{vasco-da-gama}      & \texttt{cpu} & 64 & 257.113 & --- \\
+\texttt{pedro-alvares-cabral} & \texttt{gpu} & 64 & 257.113 & \texttt{gpu:2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O nó com GPU possui duas NVIDIA A2~\cite{nvidia_a2} com \emph{compute capability}
+8.6, cada uma com 15.356 MiB de memória, e driver 550.54.14, que suporta a API CUDA
+até a versão 12.4.
+
+\subsection{Ambiente Spack}
+
+O Spack 0.23.1 está instalado em \texttt{/opt/software/spack} e é mantido pela
+administração. A árvore de instalação do usuário é definida em
+\texttt{\textasciitilde/.spack/config.yaml} e aponta para
+\texttt{/home/william.vianna/spack}; a árvore institucional não é alterada.
+
+O ambiente do projeto (\texttt{hpc-ia}) fixa quatro especificações e declara o
+toolkit CUDA como externo, conforme a Tabela~\ref{tab:specs}. A opção
+\texttt{threads=openmp} é deliberada: ela faz com que o paralelismo do OpenBLAS seja
+governado por \texttt{OMP\_NUM\_THREADS}, variável que os scripts de submissão
+definem a partir de \texttt{SLURM\_CPUS\_PER\_TASK}.
+
+\begin{table}[H]
+\centering
+\caption{Especificações concretizadas no ambiente \texttt{hpc-ia}.}
+\label{tab:specs}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Pacote & Versão / variante & Origem \\
+\midrule
+\texttt{cmake}    & 3.27.9              & árvore do usuário \\
+\texttt{ninja}    & 1.11.1              & árvore do usuário \\
+\texttt{openblas} & 0.3.26, \texttt{threads=openmp} & árvore do usuário \\
+\texttt{cuda}     & 12.4.1 (\texttt{nvcc} 12.4.131) & externo institucional \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O CUDA 12.9 disponível em \texttt{/usr/local/cuda-12.9} foi rejeitado por ser mais
+novo que o driver do nó GPU. O prefixo do externo é resolvido pela leitura do
+\texttt{spack.lock} em tempo de submissão, evitando chamadas a \texttt{spack spec} nos
+nós de cálculo, onde não há acesso externo à internet.
+
+A compilação é feita com CMake 3.27.9 e Ninja, em C++17, com
+\texttt{CUDA\_ARCHITECTURES=86} e otimização \texttt{-O3}. O cabeçalho
+\texttt{cblas.h} é localizado explicitamente, pois o alvo \texttt{BLAS::BLAS} do
+CMake não propaga diretórios de inclusão para todas as implementações.
+
+\subsection{Benchmark}
+
+O binário \texttt{gemm\_bench} implementa três modos:
+
+\begin{itemize}
+  \item \texttt{cpu}: uma chamada a \texttt{cblas\_sgemm} por repetição, com
+        \texttt{CblasRowMajor};
+  \item \texttt{gpu}: alocação e cópia H2D de $A$ e $B$, laço de
+        \texttt{cublasSgemm} e cópia D2H de $C$; a equivalência entre linha e coluna
+        é obtida pela identidade $(AB)^{\top} = B^{\top}A^{\top}$;
+  \item \texttt{multi-gpu}: partição das linhas de $A$ e $C$ entre as duas GPUs
+        visíveis, com um \emph{handle} cuBLAS por dispositivo.
+\end{itemize}
+
+Em todos os modos, a primeira repetição é descartada como aquecimento e a mediana
+das demais é reportada. As métricas são:
+
+\begin{equation}\label{eq:gflops}
+  \text{GFLOP/s} = \frac{2N^{3}}{t \cdot 10^{9}},
+\end{equation}
+
+\begin{equation}\label{eq:speedup}
+  S = \frac{t_{\text{CPU}}}{t_{\text{GPU}}},
+\end{equation}
+
+\noindent em que $t$ é o tempo mediano em segundos. Para a GPU são reportados,
+separadamente, o tempo de kernel, os tempos de transferência H2D e D2H e o tempo
+\emph{end-to-end}; esses tempos não são intercambiáveis.
+
+A validação numérica compara o resultado da GPU com a referência CPU por meio do erro
+absoluto máximo.
+
+\subsection{Procedimento experimental}
+
+Cada configuração é submetida como um trabalho independente, sempre a partir da raiz
+do projeto, com 8 CPUs por tarefa e \texttt{srun} em uma única tarefa. Os trabalhos
+gravam um arquivo de resultados e um arquivo de metadados contendo nó, identificador
+do trabalho, número de threads, variantes do OpenBLAS, versão do \texttt{nvcc},
+versão do driver e identificadores únicos (UUID) das GPUs. Essa separação permite
+auditar posteriormente em que condições cada número foi obtido.
+
+Foram executadas duas rodadas: uma de verificação, com $N = 1024$ e duas repetições,
+e uma rodada de medição, com $N = 2048$ e sete repetições. Tamanhos maiores não foram
+executados nesta etapa.

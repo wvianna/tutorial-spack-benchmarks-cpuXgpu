@@ -1,0 +1,72 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
+
+\title{Ambiente Spack reprodutível para comparação GEMM FP32 entre CPU
+OpenBLAS e GPUs NVIDIA A2 em cluster Slurm}
+
+\author{William [SOBRENOME A CONFIRMAR]\\
+\small [INSTITUIÇÃO A CONFIRMAR]\\
+\small \texttt{[E-MAIL A CONFIRMAR]}}
+
+\date{Dezembro de 2026}
+
+% Tokens técnicos (caminhos, specs, variáveis) não são separáveis pelo TeX;
+% \sloppy evita que eles estourem a margem em vez de empurrá-los para a linha seguinte.
+\sloppy
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho descreve um ambiente de software reprodutível, construído com Spack,
+para execuções de multiplicação de matrizes densas em precisão simples
+($C = A \times B$, GEMM FP32) em um cluster Slurm de pequeno porte. O ambiente
+fixa versões de CMake, Ninja e OpenBLAS, declara o toolkit CUDA institucional como
+pacote externo e é materializado em uma concretização registrada em
+\texttt{spack.lock}. Sobre esse ambiente, um único binário compilado com CMake e
+Ninja foi executado em quatro configurações: CPU na partição de CPU, CPU no nó com
+GPU, uma GPU NVIDIA A2 e duas GPUs A2 no mesmo nó. Para $N = 2048$ e sete
+repetições, a mediana foi de 414,09 GFLOP/s na CPU do nó de CPU,
+405,61 GFLOP/s na CPU do nó GPU, 2.865,16 GFLOP/s com uma A2 e
+5.700,78 GFLOP/s com duas A2, correspondendo a ganhos de $7{,}06\times$ e
+$14{,}06\times$ sobre a CPU do mesmo nó GPU. O escalonamento entre uma e duas GPUs
+foi de $1{,}99\times$ (eficiência de aproximadamente 99,5 \%). Os
+resultados ainda são indicativos: o nó GPU é compartilhado, apenas um tamanho de
+matriz foi medido com sete repetições e o segundo nó de CPU não pôde ser avaliado
+nesta rodada. O artigo documenta o método, os artefatos e as limitações de forma a
+permitir reexecução controlada.
+\end{abstract}
+
+\noindent\textbf{Palavras-chave:} Spack; Slurm; GEMM; OpenBLAS; cuBLAS; reprodutibilidade; computação de alto desempenho.
+
+\input{sections/introduction}
+\input{sections/literature}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

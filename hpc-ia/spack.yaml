@@ -1,0 +1,22 @@
+spack:
+  specs:
+  # Versões fixadas no que já está instalado na árvore do usuário (~/.spack/config.yaml).
+  - cmake@3.27.9
+  - ninja@1.11.1
+  # threads=openmp garante paralelismo controlado por OMP_NUM_THREADS nos jobs.
+  - openblas@0.3.26 threads=openmp
+  # CUDA 12.4.1 institucional: compatível com o driver 550.54.14 (CUDA 12.4) do nó GPU.
+  - cuda@12.4.1
+  view: true
+  concretizer:
+    unify: true
+  packages:
+    cuda:
+      # Instalação institucional somente leitura; nvcc 12.4.131 e cuBLAS confirmados.
+      externals:
+      - spec: cuda@12.4.1
+        prefix: /opt/software/spack/opt/spack/linux-rocky8-zen/gcc-8.5.0/cuda-12.4.1-keiif6ssnp6ie2fldnbjbhuh2j55isb7
+      buildable: false
+
+  # install_tree omitido de propósito: herda ~/.spack/config.yaml (/home/william.vianna/spack).
+  # Não usar $spack/opt/spack (instalação institucional, somente leitura).

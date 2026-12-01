@@ -1,0 +1,29 @@
+\section{Introdução}\label{sec:intro}
+
+Clusters acadêmicos de pequeno porte costumam operar simultaneamente com software
+instalado pela administração, módulos de ambiente e compilações locais de usuários.
+Nesse cenário, a pergunta ``qual é o desempenho de CPU e GPU para multiplicação de
+matrizes?'' é precedida por outra, mais elementar: \emph{qual software exatamente foi
+executado?} Sem uma resposta reprodutível para essa segunda pergunta, comparações de
+desempenho perdem validade, pois versões de BLAS, variantes de paralelismo, toolkit
+CUDA e opções de compilação alteram o resultado de forma significativa.
+
+Gerenciadores de pacotes científicos como o Spack~\cite{gamblin2015spack} tratam esse
+problema descrevendo o software como especificações declarativas, que são
+concretizadas de forma determinística e registradas em um arquivo de trava
+(\texttt{spack.lock}). O ambiente resultante pode ser reconstruído em outros nós,
+inclusive quando parte das dependências é fornecida como instalação externa.
+
+Este trabalho tem como objetivo \textbf{construir e validar um ambiente Spack
+reprodutível} para um benchmark de multiplicação de matrizes densas em precisão
+simples (GEMM FP32) e utilizá-lo como caso de validação em um cluster Slurm. A
+contribuição é dupla: (i) um procedimento de ambiente que reutiliza o CUDA
+institucional como pacote externo, sem escrever na árvore compartilhada; e
+(ii) uma medição inicial de desempenho CPU \emph{versus} GPU com o mesmo binário,
+que serve de linha de base para medições controladas futuras.
+
+O restante do artigo está organizado da seguinte forma: a
+Seção~\ref{sec:literature} apresenta os fundamentos de BLAS, GEMM, Spack e Slurm; a
+Seção~\ref{sec:method} descreve ambiente, hardware, benchmark e métricas; a
+Seção~\ref{sec:results} reporta os resultados; a Seção~\ref{sec:discussion} discute
+interpretação e limitações; e a Seção~\ref{sec:conclusion} conclui.

@@ -1,0 +1,46 @@
+\section{Fundamentação teórica}\label{sec:literature}
+
+\subsection{GEMM e a interface BLAS}
+
+A multiplicação de matrizes densas $C = \alpha AB + \beta C$, conhecida como GEMM,
+é uma das operações do nível 3 da interface BLAS~\cite{lawson1979blas,dongarra1990level3}.
+Sua relevância prática decorre da razão entre operações de ponto flutuante e volume
+de dados: para matrizes quadradas de ordem $N$, o custo é de $2N^3$ operações e o
+tráfego mínimo de memória é da ordem de $3N^2$ elementos. Essa proporção favorece
+implementações com blocagem, empacotamento e uso intensivo de unidades vetoriais ou
+tensoriais.
+
+Como a interface BLAS é padronizada, implementações distintas expõem a mesma
+assinatura. No caso deste trabalho, a variante de CPU utiliza a rotina
+\texttt{cblas\_sgemm} do OpenBLAS~\cite{openblas_repo} e a variante de GPU utiliza
+\texttt{cublasSgemm} do cuBLAS~\cite{nvidia_cublas}. A comparação, portanto, isola a
+implementação e o dispositivo, mantendo algoritmo, precisão e dimensão.
+
+\subsection{Spack: especificação, concretização e view}
+
+Spack~\cite{gamblin2015spack,spack_docs} organiza a instalação por \emph{specs}:
+cada spec identifica nome, versão, variantes e compilador, por exemplo
+\texttt{openblas@0.3.26 threads=openmp}. O processo de \emph{concretização} resolve
+as dependências e fixa escolhas; o resultado é gravado em \texttt{spack.lock}, que
+permite reconstruir exatamente a mesma configuração.
+
+Dois elementos são centrais para este trabalho. O primeiro é a \emph{view}: um
+diretório com vínculos simbólicos que reúne cabeçalhos, bibliotecas e executáveis do
+ambiente, ativado por variáveis de ambiente. O segundo é o conceito de
+\emph{pacote externo}: um software já instalado, declarado com versão e prefixo, que
+o Spack aceita como pronto e não tenta compilar. Externos são a forma natural de
+reutilizar instalações institucionais mantidas em áreas somente leitura.
+
+Dois cuidados são relevantes em ambientes sem acesso externo à internet. Primeiro,
+comandos que acionam o concretizador podem tentar baixar componentes de
+\emph{bootstrap}; em nós de cálculo sem rota para a internet, isso resulta em
+bloqueio indefinido. Segundo, pacotes externos não são necessariamente expostos na
+view, de modo que seu prefixo precisa ser resolvido por outro mecanismo —
+no presente trabalho, pela leitura direta do \texttt{spack.lock}.
+
+\subsection{Slurm}
+
+O Slurm~\cite{yoo2003slurm} aloca nós, CPUs e dispositivos genéricos (GRES) aos
+trabalhos. A separação entre partições de CPU e de GPU permite que o mesmo binário
+seja executado em recursos distintos, o que é condição necessária para comparar
+configurações sem variar o artefato de software.

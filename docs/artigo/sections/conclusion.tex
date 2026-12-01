@@ -1,0 +1,47 @@
+\section{Conclusão}\label{sec:conclusion}
+
+Este trabalho teve como objetivo construir e validar um ambiente Spack reprodutível
+para um benchmark GEMM FP32 em um cluster Slurm. O objetivo foi atingido: o ambiente
+foi concretizado a partir de quatro especificações, reutilizou integralmente pacotes
+já instalados, declarou o toolkit CUDA institucional como externo e produziu um
+binário único capaz de executar em CPU e em uma ou duas GPUs.
+
+Para $N = 2048$ e sete repetições, as medianas observadas foram de 414,09 GFLOP/s na
+CPU do nó de CPU, 405,61 GFLOP/s na CPU do nó GPU, 2.865,16 GFLOP/s com uma A2 e
+5.700,78 GFLOP/s com duas A2, com erro absoluto máximo de $9{,}16 \times 10^{-5}$.
+Os ganhos foram de $7{,}06\times$ e $14{,}06\times$ sobre a CPU do mesmo nó e o
+escalonamento entre uma e duas GPUs foi de $1{,}99\times$. Quando se considera o
+tempo \emph{end-to-end}, o ganho com uma GPU cai para $4{,}24\times$, o que evidencia
+o peso das transferências nesse tamanho de matriz.
+
+As principais contribuições são o procedimento de ambiente, que evita escrita na
+árvore institucional e resolve o CUDA externo de forma offline, e a linha de base de
+desempenho para o cluster.
+
+\subsection*{Trabalhos futuros}
+
+\begin{enumerate}
+  \item Executar a matriz completa de tamanhos ($N = 4096, 6144, 8192$), registrando
+        a memória disponível antes de cada submissão.
+  \item Medir \texttt{vasco-da-gama} em janela exclusiva e comparar os dois nós de
+        CPU em condições equivalentes.
+  \item Repetir as medições em janela controlada, sem carga concorrente, e com
+        frequências fixas quando a política do cluster permitir.
+  \item Adicionar tempo \emph{end-to-end} ao modo multi-GPU e reportar a eficiência
+        de escalonamento sobre o tempo total.
+  \item Comparar os valores medidos com o pico teórico de FP32 da A2, mediante
+        verificação das especificações oficiais.
+  \item Ampliar o estudo para operações limitadas por memória, como STREAM, para
+        caracterizar o mesmo ambiente sob outra classe de carga.
+\end{enumerate}
+
+\section*{Disponibilidade dos artefatos}
+
+O ambiente (\texttt{hpc-ia/spack.yaml} e \texttt{hpc-ia/spack.lock}), o código do
+benchmark, os scripts de submissão e os arquivos de resultado com metadados estão
+disponíveis no repositório do projeto. A reexecução exige apenas Spack 0.23.1, o
+toolkit CUDA institucional 12.4.1 e acesso às partições \texttt{cpu} e \texttt{gpu}.
+
+\section*{Agradecimentos}
+
+[A AGRADECIMENTOS E FONTE DE FINANCIAMENTO A CONFIRMAR]
