@@ -39,8 +39,8 @@ Arquivo `~/.ssh/config`:
 
 ```text
 Host sagres
-    HostName 179.106.49.41
-    Port 5522
+    HostName AAA.BBB.CCC.DDD
+    Port NNNN
     User william.vianna
     IdentityFile ~/.ssh/privateKeySagres_openssh
     StrictHostKeyChecking accept-new
