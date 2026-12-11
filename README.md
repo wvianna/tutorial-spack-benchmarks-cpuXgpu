@@ -1,5 +1,7 @@
 # HPC-IA — Ambiente Spack reprodutível com validação em Slurm
 
+[![QR code do repositório no GitHub](images/qrcode.png)](https://github.com/wvianna/tutorial-spack-benchmarks-cpuXgpu)
+
 Este repositório entrega um **ambiente Spack de projeto** para o cluster Escola de Sagres
 (bartolomeu-dias, vasco-da-gama e pedro-alvares-cabral) e usa um benchmark GEMM
 FP32 como **caso de validação** desse ambiente em jobs Slurm.
@@ -193,12 +195,6 @@ Análise completa e limitações: [`docs/artigo/`](docs/artigo/).
 | [`docs/artigo/`](docs/artigo/) | artigo científico com os resultados |
 | [`AGENTS.md`](AGENTS.md) | regras para agentes e colaboradores |
 | [`HANDOFF.md`](HANDOFF.md) | estado atual e pendências |
-
-## Repositório no GitHub
-
-[![QR code do repositório no GitHub](images/qrcode.png)](https://github.com/wvianna/tutorial-spack-benchmarks-cpuXgpu)
-
-<https://github.com/wvianna/tutorial-spack-benchmarks-cpuXgpu>
 
 ## Licença
 
