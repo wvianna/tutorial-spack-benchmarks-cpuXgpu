@@ -60,6 +60,7 @@ src/gemm_bench.cpp         # benchmark CPU (cblas) / GPU / multi-GPU (cuBLAS)
 CMakeLists.txt             # build C++17 + CUDA, arch sm_86
 TUTORIAL-SPACK.md          # guia de Spack
 docs/                      # escopo, roteiro, notas, artigo
+slides/                    # minicurso em Reveal.js (index.html + README.md)
 reports/                   # resultados e metadados (não versionado)
 ```
 
@@ -193,6 +194,8 @@ Análise completa e limitações: [`docs/artigo/`](docs/artigo/).
 | [`docs/roteiro.md`](docs/roteiro.md) | procedimento de execução |
 | [`docs/spack-notas.md`](docs/spack-notas.md) | decisões de Spack e install tree |
 | [`docs/artigo/`](docs/artigo/) | artigo científico com os resultados |
+| [`slides/index.html`](slides/index.html) | deck do minicurso (configuração e capítulos) |
+| [`slides/README.md`](slides/README.md) | como visualizar, editar e roteiro dos slides |
 | [`AGENTS.md`](AGENTS.md) | regras para agentes e colaboradores |
 | [`HANDOFF.md`](HANDOFF.md) | estado atual e pendências |
 
