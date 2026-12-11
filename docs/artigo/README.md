@@ -55,7 +55,7 @@ Todos os números vêm de arquivos de resultado reais:
 
 Marcadores explícitos que precisam ser preenchidos antes de qualquer submissão:
 
-- Nome completo do autor, instituição e e-mail.
+- Instituição e e-mail do autor.
 - Agradecimentos e fonte de financiamento.
 - Definição do veículo (periódico ou evento) e adequação do template.
 - Referências marcadas como `[A VALIDAR]` no `.bib`, se houver.
