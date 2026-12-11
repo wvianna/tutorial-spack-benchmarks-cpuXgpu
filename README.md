@@ -194,6 +194,12 @@ Análise completa e limitações: [`docs/artigo/`](docs/artigo/).
 | [`AGENTS.md`](AGENTS.md) | regras para agentes e colaboradores |
 | [`HANDOFF.md`](HANDOFF.md) | estado atual e pendências |
 
+## Repositório no GitHub
+
+[![QR code do repositório no GitHub](images/qrcode.png)](https://github.com/wvianna/tutorial-spack-benchmarks-cpuXgpu)
+
+<https://github.com/wvianna/tutorial-spack-benchmarks-cpuXgpu>
+
 ## Licença
 
 Apache License 2.0 — Copyright 2026 William.
